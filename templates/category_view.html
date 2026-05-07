@@ -1,0 +1,136 @@
+{% extends "base.html" %}
+
+{% block title %}{{ category.name }} Recipes - Recipe Share{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h1>
+            <i class="bi {{ category.icon }}" style="color: #74B27B;"></i>
+            {{ category.name }} Recipes
+        </h1>
+        <p class="text-muted">Showing {{ recipes.total }} recipe(s) in {{ category.name }}</p>
+    </div>
+    <div class="d-flex gap-2">
+        <a href="{{ url_for('index') }}" class="btn btn-outline-primary rounded-pill">
+            <i class="bi bi-grid"></i> All Categories
+        </a>
+        
+        <!-- Delete Category Button (Only if user can delete) -->
+        {% if current_user.is_authenticated and not category.is_default and category.created_by == current_user.id %}
+        <form method="POST" action="{{ url_for('delete_category', category_id=category.id) }}" 
+              style="display: inline;">
+            <button type="submit" class="btn btn-outline-danger rounded-pill" 
+                    onclick="return confirmDeleteCategory();">
+                <i class="bi bi-trash"></i> Delete Category
+            </button>
+        </form>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Show warning for default categories -->
+{% if category.is_default %}
+<div class="alert alert-info mb-4">
+    <i class="bi bi-info-circle"></i> This is a default category and cannot be deleted.
+</div>
+{% endif %}
+
+{% if recipes.items %}
+<div class="row">
+    {% for recipe in recipes.items %}
+    <div class="col-md-4 col-lg-3 mb-4">
+        <div class="recipe-card card h-100 border-0 shadow-sm">
+            <div class="position-relative">
+                {% if recipe.image_filename %}
+                <img src="{{ url_for('uploaded_file', filename=recipe.image_filename) }}" 
+                     class="card-img-top" alt="{{ recipe.title }}" 
+                     style="height: 200px; object-fit: cover; border-radius: 15px 15px 0 0;">
+                {% elif recipe.image_url %}
+                <img src="{{ recipe.image_url }}" class="card-img-top" alt="{{ recipe.title }}" 
+                     style="height: 200px; object-fit: cover; border-radius: 15px 15px 0 0;">
+                {% else %}
+                <div class="bg-gradient d-flex align-items-center justify-content-center" 
+                     style="height: 200px; background: linear-gradient(135deg, #74B27B 0%, #5a9e63 100%); border-radius: 15px 15px 0 0;">
+                    <i class="bi bi-camera" style="font-size: 3rem; color: white;"></i>
+                </div>
+                {% endif %}
+                
+                <div class="position-absolute top-0 end-0 m-2">
+                    <span class="badge bg-warning text-dark">
+                        <i class="bi bi-star-fill"></i> {{ "%.1f"|format(recipe.average_rating()) }}
+                    </span>
+                </div>
+            </div>
+            
+            <div class="card-body">
+                <h6 class="card-title fw-bold">{{ recipe.title[:50] }}</h6>
+                <p class="card-text text-muted small">{{ recipe.description[:80] }}...</p>
+                
+                <div class="d-flex justify-content-between align-items-center mt-2">
+                    <small class="text-muted">
+                        <i class="bi bi-person-circle"></i> {{ recipe.author.username }}
+                    </small>
+                    <a href="{{ url_for('recipe_detail', recipe_id=recipe.id) }}" 
+                       class="btn btn-sm btn-primary rounded-pill">
+                        View <i class="bi bi-arrow-right"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+<!-- Pagination -->
+{% if recipes.pages > 1 %}
+<nav class="mt-4">
+    <ul class="pagination justify-content-center">
+        {% if recipes.has_prev %}
+        <li class="page-item">
+            <a class="page-link rounded-pill" href="{{ url_for('view_category', category_id=category.id, page=recipes.prev_num) }}">
+                <i class="bi bi-chevron-left"></i>
+            </a>
+        </li>
+        {% endif %}
+        
+        {% for page_num in recipes.iter_pages(left_edge=1, right_edge=1, left_current=2, right_current=2) %}
+            {% if page_num %}
+                <li class="page-item {{ 'active' if page_num == recipes.page }}">
+                    <a class="page-link rounded-pill mx-1" href="{{ url_for('view_category', category_id=category.id, page=page_num) }}">
+                        {{ page_num }}
+                    </a>
+                </li>
+            {% endif %}
+        {% endfor %}
+        
+        {% if recipes.has_next %}
+        <li class="page-item">
+            <a class="page-link rounded-pill" href="{{ url_for('view_category', category_id=category.id, page=recipes.next_num) }}">
+                <i class="bi bi-chevron-right"></i>
+            </a>
+        </li>
+        {% endif %}
+    </ul>
+</nav>
+{% endif %}
+
+{% else %}
+<div class="text-center py-5">
+    <i class="bi {{ category.icon }}" style="font-size: 4rem; color: #989997;"></i>
+    <h3 class="mt-3">No recipes in {{ category.name }}</h3>
+    <p class="text-muted">Be the first to add a recipe to this category!</p>
+    <a href="{{ url_for('create_recipe') }}" class="btn btn-primary rounded-pill px-4">
+        <i class="bi bi-plus-circle"></i> Create Recipe
+    </a>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+<script>
+function confirmDeleteCategory() {
+    return confirm('Are you sure you want to delete this category? Recipes will become uncategorized. This action cannot be undone!');
+}
+</script>
+{% endblock %}

@@ -1,0 +1,172 @@
+{% extends "base.html" %}
+
+{% block title %}Edit {{ recipe.title }} - Recipe Share{% endblock %}
+
+{% block content %}
+<h1>Edit: {{ recipe.title }}</h1>
+
+<form method="POST" id="recipe-form">
+    {{ form.hidden_tag() }}
+    
+    <div class="row">
+        <div class="col-md-8">
+            <div class="mb-3">
+                {{ form.title.label(class="form-label") }}
+                {{ form.title(class="form-control") }}
+            </div>
+            
+            <div class="mb-3">
+                {{ form.description.label(class="form-label") }}
+                {{ form.description(class="form-control", rows="4") }}
+            </div>
+            
+            <!-- Ingredients Section -->
+            <div class="mb-3">
+                <label class="form-label fw-bold">Ingredients</label>
+                <div class="card mb-2">
+                    <div class="card-body">
+                        <div class="row g-2">
+                            <div class="col-md-5">
+                                <input type="text" id="ing-name" class="form-control" placeholder="Ingredient name">
+                            </div>
+                            <div class="col-md-3">
+                                <input type="text" id="ing-quantity" class="form-control" placeholder="Quantity (e.g., 2)">
+                            </div>
+                            <div class="col-md-3">
+                                <input type="text" id="ing-unit" class="form-control" placeholder="Unit (e.g., cups, tbsp)">
+                            </div>
+                            <div class="col-md-1">
+                                <button type="button" class="btn btn-success w-100" onclick="addIngredient()">
+                                    <i class="bi bi-plus"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div id="ingredient-list" class="list-group mb-2">
+                    <!-- Ingredients will appear here -->
+                </div>
+                <input type="hidden" name="ingredients_json" id="ingredients-json">
+            </div>
+            
+            <div class="mb-3">
+                {{ form.instructions.label(class="form-label") }}
+                {{ form.instructions(class="form-control", rows="6") }}
+            </div>
+        </div>
+        
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">Recipe Details</h5>
+                </div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        {{ form.prep_time.label(class="form-label") }}
+                        {{ form.prep_time(class="form-control") }}
+                    </div>
+                    
+                    <div class="mb-3">
+                        {{ form.cook_time.label(class="form-label") }}
+                        {{ form.cook_time(class="form-control") }}
+                    </div>
+                    
+                    <div class="mb-3">
+                        {{ form.servings.label(class="form-label") }}
+                        {{ form.servings(class="form-control") }}
+                    </div>
+                    
+                    <div class="mb-3">
+                        {{ form.image_url.label(class="form-label") }}
+                        {{ form.image_url(class="form-control") }}
+                    </div>
+                    
+                    <button type="submit" class="btn btn-primary w-100">Update Recipe</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</form>
+{% endblock %}
+
+{% block scripts %}
+<script>
+let ingredients = [];
+
+// Load existing ingredients when page loads
+document.addEventListener('DOMContentLoaded', function() {
+    fetch('/api/recipe/{{ recipe.id }}/ingredients')
+        .then(response => response.json())
+        .then(data => {
+            ingredients = data;
+            updateIngredientList();
+        });
+});
+
+function addIngredient() {
+    const nameInput = document.getElementById('ing-name');
+    const quantityInput = document.getElementById('ing-quantity');
+    const unitInput = document.getElementById('ing-unit');
+    
+    const name = nameInput.value.trim();
+    if (!name) {
+        alert('Please enter ingredient name');
+        return;
+    }
+    
+    ingredients.push({
+        name: name.toLowerCase(),
+        quantity: quantityInput.value.trim(),
+        unit: unitInput.value.trim()
+    });
+    
+    updateIngredientList();
+    
+    // Clear inputs
+    nameInput.value = '';
+    quantityInput.value = '';
+    unitInput.value = '';
+    nameInput.focus();
+}
+
+function removeIngredient(index) {
+    if (confirm('Remove this ingredient?')) {
+        ingredients.splice(index, 1);
+        updateIngredientList();
+    }
+}
+
+function updateIngredientList() {
+    const list = document.getElementById('ingredient-list');
+    if (ingredients.length === 0) {
+        list.innerHTML = '<div class="alert alert-info">No ingredients added yet. Add some above!</div>';
+    } else {
+        list.innerHTML = ingredients.map((ing, index) => `
+            <div class="list-group-item">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <strong>${escapeHtml(ing.name)}</strong>
+                        ${ing.quantity ? `<span class="badge bg-secondary ms-2">${escapeHtml(ing.quantity)}</span>` : ''}
+                        ${ing.unit ? `<span class="badge bg-info ms-1">${escapeHtml(ing.unit)}</span>` : ''}
+                    </div>
+                    <button type="button" class="btn btn-sm btn-danger" onclick="removeIngredient(${index})">
+                        <i class="bi bi-trash"></i>
+                    </button>
+                </div>
+            </div>
+        `).join('');
+    }
+    
+    document.getElementById('ingredients-json').value = JSON.stringify(ingredients);
+}
+
+// Security: Escape HTML to prevent XSS
+function escapeHtml(text) {
+    if (!text) return '';
+    const div = document.createElement('div');
+    div.textContent = text;
+    return div.innerHTML;
+}
+</script>
+{% endblock %}

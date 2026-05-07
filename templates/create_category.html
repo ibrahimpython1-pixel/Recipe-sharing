@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+
+{% block title %}Create New Category - Recipe Share{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card shadow-sm">
+            <div class="card-header bg-white">
+                <h4 class="mb-0"><i class="bi bi-plus-circle"></i> Create New Category</h4>
+            </div>
+            <div class="card-body">
+                <form method="POST">
+                    {{ form.hidden_tag() }}
+                    
+                    <div class="mb-3">
+                        {{ form.name.label(class="form-label fw-bold") }}
+                        {{ form.name(class="form-control", placeholder="e.g., Seafood, BBQ, Italian") }}
+                        <small class="text-muted">Choose a unique name for your category</small>
+                    </div>
+                    
+                    <div class="mb-3">
+                        {{ form.icon.label(class="form-label fw-bold") }}
+                        {{ form.icon(class="form-select") }}
+                        <small class="text-muted">Choose an icon for your category</small>
+                    </div>
+                    
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-check-circle"></i> Create Category
+                        </button>
+                        <a href="{{ url_for('create_recipe') }}" class="btn btn-outline-secondary">
+                            <i class="bi bi-arrow-left"></i> Back to Create Recipe
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+        
+        <!-- Preview Section -->
+        <div class="card shadow-sm mt-4">
+            <div class="card-header bg-white">
+                <h5 class="mb-0"><i class="bi bi-eye"></i> Preview</h5>
+            </div>
+            <div class="card-body text-center">
+                <div class="category-preview p-3 bg-light rounded">
+                    <i class="bi bi-tag fs-1" id="preview-icon" style="color: #74B27B;"></i>
+                    <p class="mt-2 mb-0 fw-bold" id="preview-name">Your Category Name</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    const nameInput = document.getElementById('name');
+    const iconSelect = document.getElementById('icon');
+    const previewName = document.getElementById('preview-name');
+    const previewIcon = document.getElementById('preview-icon');
+    
+    function updatePreview() {
+        if (nameInput.value) {
+            previewName.textContent = nameInput.value;
+        } else {
+            previewName.textContent = 'Your Category Name';
+        }
+        
+        const selectedIcon = iconSelect.value;
+        previewIcon.className = `bi ${selectedIcon} fs-1`;
+    }
+    
+    nameInput.addEventListener('input', updatePreview);
+    iconSelect.addEventListener('change', updatePreview);
+</script>
+{% endblock %}

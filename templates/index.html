@@ -1,0 +1,413 @@
+{% extends "base.html" %}
+
+{% block title %}Home - Recipe Share{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="hero-section text-center py-5 mb-5">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-md-8">
+                <h1 class="display-4 fw-bold mb-3" style="color: #2d2d2d;">
+                    <i class="bi bi-egg-fried" style="color: #74B27B;"></i> Share Your Culinary Masterpieces
+                </h1>
+                <p class="lead mb-4 text-muted">Discover, create, and share delicious recipes with food lovers worldwide!</p>
+                
+                <!-- Professional Search Bar -->
+                <div class="search-container">
+                    <form action="{{ url_for('search') }}" method="GET" class="professional-search">
+                        <div class="input-group">
+                            <span class="input-group-text bg-white border-end-0" style="border-radius: 50px 0 0 50px;">
+                                <i class="bi bi-search" style="color: #74B27B;"></i>
+                            </span>
+                            <input type="text" name="query" class="form-control border-start-0" 
+                                   placeholder="Search by ingredients... (e.g., chicken, tomato, garlic)"
+                                   style="border-radius: 0; padding: 12px 10px;">
+                            <button type="submit" class="btn btn-primary px-4" style="border-radius: 0 50px 50px 0;">
+                                Search <i class="bi bi-arrow-right"></i>
+                            </button>
+                        </div>
+                    </form>
+                    <small class="text-muted mt-2 d-block">Search by ingredient names separated by commas</small>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Stats Section -->
+<div class="row text-center mb-5">
+    <div class="col-md-4 mb-3">
+        <div class="stats-card p-4 bg-white rounded-3 shadow-sm">
+            <i class="bi bi-book fs-1" style="color: #74B27B;"></i>
+            <h3 class="mt-2 mb-0">{{ total_recipes }}</h3>
+            <p class="text-muted">Total Recipes</p>
+        </div>
+    </div>
+    <div class="col-md-4 mb-3">
+        <div class="stats-card p-4 bg-white rounded-3 shadow-sm">
+            <i class="bi bi-star fs-1" style="color: #FACF55;"></i>
+            <h3 class="mt-2 mb-0">{{ total_ratings }}</h3>
+            <p class="text-muted">User Ratings</p>
+        </div>
+    </div>
+    <div class="col-md-4 mb-3">
+        <div class="stats-card p-4 bg-white rounded-3 shadow-sm">
+            <i class="bi bi-heart fs-1" style="color: #E96950;"></i>
+            <h3 class="mt-2 mb-0">{{ recipes.total if recipes else 0 }}</h3>
+            <p class="text-muted">Recipes Shared</p>
+        </div>
+    </div>
+</div>
+
+<!-- Categories Section -->
+<div class="mb-5">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 style="color: #2d2d2d;">
+            <i class="bi bi-grid"></i> Browse by Category
+        </h2>
+        {% if current_user.is_authenticated %}
+        <a href="{{ url_for('create_category') }}" class="btn btn-sm btn-outline-primary rounded-pill">
+            <i class="bi bi-plus-circle"></i> Create Category
+        </a>
+        {% endif %}
+    </div>
+    
+    <div class="row">
+        {% for category in categories %}
+        <div class="col-md-2 col-4 mb-3 position-relative category-item" data-category-id="{{ category.id }}">
+            <a href="{{ url_for('view_category', category_id=category.id) }}" class="text-decoration-none">
+                <div class="category-card text-center p-3 bg-white rounded-3 shadow-sm">
+                    <i class="bi {{ category.icon }} fs-1" style="color: #74B27B;"></i>
+                    <p class="mt-2 mb-0 fw-bold small">{{ category.name }}</p>
+                </div>
+            </a>
+            <!-- Delete button for custom categories -->
+            {% if current_user.is_authenticated and not category.is_default and category.created_by == current_user.id %}
+            <form method="POST" action="{{ url_for('delete_category', category_id=category.id) }}" 
+                  style="position: absolute; top: 5px; right: 15px;">
+                <button type="submit" class="btn btn-sm btn-danger rounded-circle delete-category-btn" 
+                        style="width: 25px; height: 25px; padding: 0; font-size: 12px; line-height: 1;"
+                        onclick="return confirmDelete();">
+                    <i class="bi bi-x"></i>
+                </button>
+            </form>
+            {% endif %}
+        </div>
+        {% endfor %}
+        
+        <!-- Create Category Card (for quick access) -->
+        {% if current_user.is_authenticated %}
+        <div class="col-md-2 col-4 mb-3">
+            <a href="{{ url_for('create_category') }}" class="text-decoration-none">
+                <div class="category-card text-center p-3 bg-white rounded-3 shadow-sm" style="border: 2px dashed #74B27B;">
+                    <i class="bi bi-plus-circle fs-1" style="color: #E96950;"></i>
+                    <p class="mt-2 mb-0 fw-bold small">New Category</p>
+                </div>
+            </a>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Sort Options -->
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2 style="color: #2d2d2d;"><i class="bi bi-fire"></i> Latest Recipes</h2>
+    <div class="btn-group">
+        <a href="{{ url_for('index', sort='newest') }}" 
+           class="btn btn-outline-primary rounded-pill {{ 'active' if sort_by == 'newest' }}">
+            <i class="bi bi-clock"></i> Newest
+        </a>
+        <a href="{{ url_for('index', sort='rating') }}" 
+           class="btn btn-outline-primary rounded-pill ms-2 {{ 'active' if sort_by == 'rating' }}">
+            <i class="bi bi-star"></i> Top Rated
+        </a>
+    </div>
+</div>
+
+<!-- Recipe Cards -->
+{% if recipes and recipes.items %}
+<div class="row">
+    {% for recipe in recipes.items %}
+    <div class="col-md-4 col-lg-3 mb-4">
+        <div class="recipe-card card h-100 border-0 shadow-sm">
+            <div class="position-relative">
+                {% if recipe.image_filename %}
+                <img src="{{ url_for('uploaded_file', filename=recipe.image_filename) }}" 
+                     class="card-img-top" alt="{{ recipe.title }}" 
+                     style="height: 200px; object-fit: cover; border-radius: 15px 15px 0 0;">
+                {% elif recipe.image_url %}
+                <img src="{{ recipe.image_url }}" class="card-img-top" alt="{{ recipe.title }}" 
+                     style="height: 200px; object-fit: cover; border-radius: 15px 15px 0 0;">
+                {% else %}
+                <div class="bg-gradient d-flex align-items-center justify-content-center" 
+                     style="height: 200px; background: linear-gradient(135deg, #74B27B 0%, #5a9e63 100%); border-radius: 15px 15px 0 0;">
+                    <i class="bi bi-camera" style="font-size: 3rem; color: white;"></i>
+                </div>
+                {% endif %}
+                
+                <!-- Rating Badge -->
+                <div class="position-absolute top-0 end-0 m-2">
+                    <span class="badge bg-warning text-dark">
+                        <i class="bi bi-star-fill"></i> {{ "%.1f"|format(recipe.average_rating()) }}
+                    </span>
+                </div>
+                
+                <!-- Category Badge -->
+                {% if recipe.categories %}
+                <div class="position-absolute bottom-0 start-0 m-2">
+                    <span class="badge" style="background-color: #74B27B;">
+                        <i class="bi {{ recipe.categories[0].icon }}"></i> {{ recipe.categories[0].name }}
+                    </span>
+                </div>
+                {% endif %}
+                
+                <!-- Time Badge -->
+                <div class="position-absolute bottom-0 end-0 m-2">
+                    <span class="badge bg-dark">
+                        <i class="bi bi-clock"></i> 
+                        {% if recipe.prep_time and recipe.cook_time %}
+                            {{ recipe.prep_time + recipe.cook_time }} min
+                        {% else %}
+                            N/A
+                        {% endif %}
+                    </span>
+                </div>
+            </div>
+            
+            <div class="card-body">
+                <h6 class="card-title fw-bold">{{ recipe.title[:50] }}</h6>
+                <p class="card-text text-muted small">{{ recipe.description[:80] }}...</p>
+                
+                <div class="d-flex justify-content-between align-items-center mt-2">
+                    <small class="text-muted">
+                        <i class="bi bi-person-circle"></i> {{ recipe.author.username }}
+                    </small>
+                    <a href="{{ url_for('recipe_detail', recipe_id=recipe.id) }}" 
+                       class="btn btn-sm btn-primary rounded-pill">
+                        View <i class="bi bi-arrow-right"></i>
+                    </a>
+                </div>
+            </div>
+            
+            <div class="card-footer bg-transparent border-0 pb-3">
+                <div class="d-flex gap-2">
+                    <a href="{{ url_for('recipe_detail', recipe_id=recipe.id) }}" 
+                       class="btn btn-primary btn-sm flex-grow-1 rounded-pill">
+                        <i class="bi bi-eye"></i> View Recipe
+                    </a>
+                    {% if current_user.is_authenticated %}
+                    <button class="btn btn-outline-danger btn-sm quick-favorite rounded-pill" 
+                            data-recipe-id="{{ recipe.id }}"
+                            title="{% if recipe.is_favorited_by(current_user) %}Remove from Favorites{% else %}Add to Favorites{% endif %}">
+                        <i class="bi {% if recipe.is_favorited_by(current_user) %}bi-heart-fill{% else %}bi-heart{% endif %}"></i>
+                    </button>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+<!-- Pagination -->
+{% if recipes.pages > 1 %}
+<nav class="mt-4">
+    <ul class="pagination justify-content-center">
+        {% if recipes.has_prev %}
+        <li class="page-item">
+            <a class="page-link rounded-pill" href="{{ url_for('index', page=recipes.prev_num, sort=sort_by) }}">
+                <i class="bi bi-chevron-left"></i>
+            </a>
+        </li>
+        {% endif %}
+        
+        {% for page_num in recipes.iter_pages(left_edge=1, right_edge=1, left_current=2, right_current=2) %}
+            {% if page_num %}
+                <li class="page-item {{ 'active' if page_num == recipes.page }}">
+                    <a class="page-link rounded-pill mx-1" href="{{ url_for('index', page=page_num, sort=sort_by) }}">
+                        {{ page_num }}
+                    </a>
+                </li>
+            {% endif %}
+        {% endfor %}
+        
+        {% if recipes.has_next %}
+        <li class="page-item">
+            <a class="page-link rounded-pill" href="{{ url_for('index', page=recipes.next_num, sort=sort_by) }}">
+                <i class="bi bi-chevron-right"></i>
+            </a>
+        </li>
+        {% endif %}
+    </ul>
+</nav>
+{% endif %}
+
+{% else %}
+<div class="text-center py-5">
+    <i class="bi bi-book" style="font-size: 4rem; color: #74B27B;"></i>
+    <h3 class="mt-3">No recipes yet</h3>
+    <p class="text-muted">Be the first to share a recipe!</p>
+    {% if current_user.is_authenticated %}
+    <a href="{{ url_for('create_recipe') }}" class="btn btn-primary rounded-pill px-4">
+        <i class="bi bi-plus-circle"></i> Create Recipe
+    </a>
+    {% else %}
+    <a href="{{ url_for('register') }}" class="btn btn-primary rounded-pill px-4">
+        <i class="bi bi-person-plus"></i> Join Now
+    </a>
+    {% endif %}
+</div>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+<script>
+// Confirmation function
+function confirmDelete() {
+    return confirm('Delete this category? Recipes will become uncategorized. This cannot be undone.');
+}
+
+// Quick favorite functionality
+document.querySelectorAll('.quick-favorite').forEach(function(btn) {
+    btn.addEventListener('click', async function(e) {
+        e.preventDefault();
+        e.stopPropagation();
+        var recipeId = this.dataset.recipeId;
+        var icon = this.querySelector('i');
+        
+        try {
+            var response = await fetch('/recipe/' + recipeId + '/favorite', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' }
+            });
+            var data = await response.json();
+            
+            if (data.status === 'success') {
+                if (data.action === 'added to') {
+                    icon.className = 'bi bi-heart-fill';
+                    this.title = 'Remove from Favorites';
+                    showToast('Added to favorites!', 'success');
+                } else {
+                    icon.className = 'bi bi-heart';
+                    this.title = 'Add to Favorites';
+                    showToast('Removed from favorites', 'info');
+                }
+            }
+        } catch (error) {
+            console.error('Error:', error);
+        }
+    });
+});
+
+// Toast notification function
+function showToast(message, type) {
+    var toast = document.createElement('div');
+    toast.className = 'alert alert-' + type + ' alert-dismissible fade show position-fixed top-0 end-0 m-3';
+    toast.style.zIndex = '9999';
+    toast.style.minWidth = '250px';
+    toast.style.animation = 'slideIn 0.3s ease';
+    toast.innerHTML = '<i class="bi bi-' + (type === 'success' ? 'check-circle-fill' : 'info-circle-fill') + '"></i> ' + message + '<button type="button" class="btn-close" data-bs-dismiss="alert"></button>';
+    document.body.appendChild(toast);
+    setTimeout(function() { toast.remove(); }, 3000);
+}
+
+// Add animation style
+var style = document.createElement('style');
+style.textContent = `
+    @keyframes slideIn {
+        from {
+            transform: translateX(100%);
+            opacity: 0;
+        }
+        to {
+            transform: translateX(0);
+            opacity: 1;
+        }
+    }
+    
+    .professional-search .input-group-text {
+        border-radius: 50px 0 0 50px;
+        padding: 12px 15px;
+    }
+    
+    .professional-search input {
+        padding: 12px 10px;
+        font-size: 1rem;
+    }
+    
+    .professional-search button {
+        border-radius: 0 50px 50px 0;
+        padding: 12px 25px;
+    }
+    
+    .stats-card {
+        transition: transform 0.3s ease;
+    }
+    
+    .stats-card:hover {
+        transform: translateY(-5px);
+    }
+    
+    .category-card {
+        transition: all 0.3s ease;
+        cursor: pointer;
+    }
+    
+    .category-card:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 8px 20px rgba(0,0,0,0.1) !important;
+    }
+    
+    .recipe-card {
+        transition: all 0.3s ease;
+    }
+    
+    .recipe-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 25px rgba(116, 178, 123, 0.15) !important;
+    }
+    
+    .page-link {
+        border-radius: 50%;
+        margin: 0 3px;
+        width: 38px;
+        height: 38px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+    
+    .hero-section {
+        background: linear-gradient(135deg, rgba(116, 178, 123, 0.08) 0%, rgba(250, 207, 85, 0.08) 100%);
+        border-radius: 20px;
+    }
+    
+    .delete-category-btn {
+        opacity: 0;
+        transition: opacity 0.2s ease;
+    }
+    
+    .category-item:hover .delete-category-btn {
+        opacity: 1;
+    }
+    
+    @media (max-width: 768px) {
+        .professional-search .input-group-text,
+        .professional-search input,
+        .professional-search button {
+            padding: 8px 12px;
+        }
+        
+        .category-card p {
+            font-size: 12px;
+        }
+        
+        .delete-category-btn {
+            opacity: 1;
+        }
+    }
+`;
+document.head.appendChild(style);
+</script>
+{% endblock %}

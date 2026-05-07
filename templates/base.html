@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Recipe Share{% endblock %}</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --color-green: #74B27B;
+            --color-yellow: #FACF55;
+            --color-coral: #E96950;
+            --color-cream: #FDF6EF;
+            --color-white: #FFFFFF;
+            --color-dark: #2d2d2d;
+            --color-gray: #6c757d;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: var(--color-cream);
+            min-height: 100vh;
+            color: var(--color-dark);
+        }
+        
+        /* Navbar */
+        .navbar {
+            background: linear-gradient(135deg, var(--color-green) 0%, #5a9e63 100%) !important;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+        
+        .navbar-brand {
+            font-weight: 700;
+            font-size: 1.5rem;
+        }
+        
+        .nav-link {
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+        
+        .nav-link:hover {
+            transform: translateY(-2px);
+            color: var(--color-yellow) !important;
+        }
+        
+        .btn-success {
+            background-color: var(--color-yellow) !important;
+            border: none;
+            color: var(--color-dark) !important;
+            font-weight: 600;
+        }
+        
+        .btn-success:hover {
+            background-color: #e6c44a !important;
+            transform: translateY(-2px);
+            color: var(--color-dark) !important;
+        }
+        
+        .btn-outline-light:hover {
+            background-color: var(--color-yellow);
+            color: var(--color-dark);
+            border-color: var(--color-yellow);
+        }
+        
+        /* Cards */
+        .card {
+            border: none;
+            border-radius: 15px;
+            transition: all 0.3s ease;
+            background: var(--color-white);
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+        
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(116, 178, 123, 0.15);
+        }
+        
+        /* Buttons */
+        .btn-primary {
+            background: linear-gradient(135deg, var(--color-green) 0%, #5a9e63 100%);
+            border: none;
+            border-radius: 25px;
+            padding: 8px 20px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(116, 178, 123, 0.4);
+            background: linear-gradient(135deg, #5a9e63 0%, var(--color-green) 100%);
+        }
+        
+        .btn-outline-primary {
+            border-color: var(--color-green);
+            color: var(--color-green);
+            border-radius: 25px;
+        }
+        
+        .btn-outline-primary:hover {
+            background: linear-gradient(135deg, var(--color-green) 0%, #5a9e63 100%);
+            border-color: transparent;
+            color: white;
+        }
+        
+        .btn-outline-danger {
+            border-color: var(--color-coral);
+            color: var(--color-coral);
+        }
+        
+        .btn-outline-danger:hover {
+            background-color: var(--color-coral);
+            border-color: var(--color-coral);
+        }
+        
+        /* Footer */
+        .footer {
+            background: linear-gradient(135deg, var(--color-green) 0%, #5a9e63 100%);
+            color: white;
+            margin-top: 60px;
+            padding: 40px 0 20px;
+        }
+        
+        .footer a {
+            color: white;
+            text-decoration: none;
+            transition: all 0.3s ease;
+        }
+        
+        .footer a:hover {
+            color: var(--color-yellow);
+            transform: translateX(5px);
+            display: inline-block;
+        }
+        
+        .footer .social-icons a {
+            display: inline-block;
+            margin: 0 10px;
+            font-size: 1.2rem;
+        }
+        
+        .footer .social-icons a:hover {
+            color: var(--color-yellow);
+            transform: translateY(-3px);
+        }
+        
+        /* Alerts */
+        .alert {
+            border-radius: 10px;
+            border: none;
+            background-color: var(--color-green);
+            color: white;
+        }
+        
+        .alert-info {
+            background-color: var(--color-green);
+        }
+        
+        .alert .btn-close {
+            filter: brightness(0) invert(1);
+        }
+        
+        /* Form Controls */
+        .form-control:focus,
+        .form-select:focus {
+            border-color: var(--color-green);
+            box-shadow: 0 0 0 0.2rem rgba(116, 178, 123, 0.25);
+        }
+        
+        /* Pagination */
+        .page-item.active .page-link {
+            background: linear-gradient(135deg, var(--color-green) 0%, #5a9e63 100%);
+            border-color: var(--color-green);
+        }
+        
+        .page-link {
+            color: var(--color-green);
+        }
+        
+        .page-link:hover {
+            color: #5a9e63;
+        }
+        
+        /* Badge */
+        .badge.bg-primary {
+            background-color: var(--color-green) !important;
+        }
+        
+        .badge.bg-warning {
+            background-color: var(--color-yellow) !important;
+            color: var(--color-dark);
+        }
+        
+        /* Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        
+        ::-webkit-scrollbar-track {
+            background: var(--color-cream);
+        }
+        
+        ::-webkit-scrollbar-thumb {
+            background: var(--color-green);
+            border-radius: 4px;
+        }
+        
+        ::-webkit-scrollbar-thumb:hover {
+            background: #5a9e63;
+        }
+        
+        /* Text Colors */
+        .text-primary {
+            color: var(--color-green) !important;
+        }
+        
+        .text-warning {
+            color: var(--color-yellow) !important;
+        }
+        
+        .text-danger {
+            color: var(--color-coral) !important;
+        }
+        
+        /* Dropdown */
+        .dropdown-item:active {
+            background-color: var(--color-green);
+        }
+        
+        /* Hero Section */
+        .hero-section {
+            background: linear-gradient(135deg, rgba(116, 178, 123, 0.1) 0%, rgba(250, 207, 85, 0.1) 100%);
+            border-radius: 20px;
+            padding: 40px 20px;
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-dark sticky-top">
+        <div class="container">
+            <a class="navbar-brand" href="{{ url_for('index') }}">
+                <i class="bi bi-egg-fried"></i> Recipe Share
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('index') }}">
+                            <i class="bi bi-house"></i> Home
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('search') }}">
+                            <i class="bi bi-search"></i> Search
+                        </a>
+                    </li>
+                    {% if current_user.is_authenticated %}
+                    <li class="nav-item">
+                        <a class="nav-link btn btn-success text-dark px-3 ms-2" href="{{ url_for('create_recipe') }}">
+                            <i class="bi bi-plus-circle"></i> Add Recipe
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('user_favorites') }}">
+                            <i class="bi bi-heart"></i> Favorites
+                        </a>
+                    </li>
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" data-bs-toggle="dropdown">
+                            <i class="bi bi-person-circle"></i> {{ current_user.username }}
+                        </a>
+                        <ul class="dropdown-menu">
+                            <li>
+                                <a class="dropdown-item" href="{{ url_for('user_profile', username=current_user.username) }}">
+                                    <i class="bi bi-person"></i> Profile
+                                </a>
+                            </li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li>
+                                <a class="dropdown-item text-danger" href="{{ url_for('logout') }}">
+                                    <i class="bi bi-box-arrow-right"></i> Logout
+                                </a>
+                            </li>
+                        </ul>
+                    </li>
+                    {% else %}
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('login') }}">
+                            <i class="bi bi-box-arrow-in-right"></i> Login
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link btn btn-outline-light ms-2" href="{{ url_for('register') }}">
+                            <i class="bi bi-person-plus"></i> Register
+                        </a>
+                    </li>
+                    {% endif %}
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container mt-4">
+        {% with messages = get_flashed_messages() %}
+            {% if messages %}
+                {% for message in messages %}
+                    <div class="alert alert-info alert-dismissible fade show" role="alert">
+                        <i class="bi bi-info-circle"></i> {{ message }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        {% block content %}{% endblock %}
+    </div>
+
+    <!-- Professional Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="row">
+                <div class="col-md-4 mb-4">
+                    <h5><i class="bi bi-egg-fried"></i> Recipe Share</h5>
+                    <p class="mt-3">Share your delicious recipes with the world! Connect with food lovers and discover amazing dishes.</p>
+                    <div class="social-icons mt-3">
+                        <a href="#"><i class="bi bi-facebook"></i></a>
+                        <a href="#"><i class="bi bi-instagram"></i></a>
+                        <a href="#"><i class="bi bi-twitter-x"></i></a>
+                        <a href="#"><i class="bi bi-pinterest"></i></a>
+                    </div>
+                </div>
+                <div class="col-md-4 mb-4">
+                    <h5><i class="bi bi-envelope"></i> Contact Us</h5>
+                    <ul class="list-unstyled mt-3">
+                        <li class="mb-2">
+                            <i class="bi bi-envelope-fill me-2"></i>
+                            <a href="mailto:staribrahim388@gmail.com">staribrahim388@gmail.com</a>
+                        </li>
+                        <li class="mb-2">
+                            <i class="bi bi-whatsapp me-2"></i>
+                            <a href="https://wa.me/923255889049" target="_blank">0325 5889049 (WhatsApp)</a>
+                        </li>
+                        <li class="mb-2">
+                            <i class="bi bi-telephone-fill me-2"></i>
+                            <a href="tel:+923255889049">0325 5889049</a>
+                        </li>
+                    </ul>
+                </div>
+                <div class="col-md-4 mb-4">
+                    <h5><i class="bi bi-link"></i> Quick Links</h5>
+                    <ul class="list-unstyled mt-3">
+                        <li class="mb-2"><a href="{{ url_for('index') }}"><i class="bi bi-house me-2"></i>Home</a></li>
+                        <li class="mb-2"><a href="{{ url_for('search') }}"><i class="bi bi-search me-2"></i>Search Recipes</a></li>
+                        {% if current_user.is_authenticated %}
+                        <li class="mb-2"><a href="{{ url_for('create_recipe') }}"><i class="bi bi-plus-circle me-2"></i>Share Recipe</a></li>
+                        {% else %}
+                        <li class="mb-2"><a href="{{ url_for('register') }}"><i class="bi bi-person-plus me-2"></i>Join Us</a></li>
+                        {% endif %}
+                    </ul>
+                </div>
+            </div>
+            <hr class="bg-light">
+            <div class="text-center">
+                <p class="mb-0">© 2024 Recipe Share | Made with <i class="bi bi-heart-fill text-danger"></i> by Ibrahim</p>
+                <small>Share your feedback! We'd love to hear from you.</small>
+            </div>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://code.jquery.com/jquery-3.7.0.min.js"></script>
+    {% block scripts %}{% endblock %}
+</body>
+</html>
